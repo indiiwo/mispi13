@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        .form-panel, .display-panel {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .reset-btn {
+            background: #e74c3c;
+        }
+        .animal-list {
+            margin-top: 20px;
+        }
+        .animal-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+        .methods-info {
+            background: #e8f4fc;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Лабораторная работа №13</h2>
+    <h3>Пользовательский объект "Животное" с массивом записей</h3>
+    
+    <div class="methods-info">
+        <strong>Реализованы 2 способа создания методов:</strong><br>
+        1. Методы внутри конструктора<br>
+        2. Методы через свойство prototype
+    </div>
+    
+    <div class="container">
+        <!-- Левая панель: форма ввода -->
+        <div class="form-panel">
+            <h4>Добавить животное в массив:</h4>
+            <form id="animalForm">
+                <label>Имя:</label>
+                <input type="text" id="name" placeholder="Барсик">
+                
+                <label>Вид:</label>
+                <input type="text" id="type" placeholder="Кошка">
+                
+                <label>Возраст:</label>
+                <input type="number" id="age" placeholder="3">
+                
+                <label>Вес (кг):</label>
+                <input type="number" id="weight" step="0.1" placeholder="4.5">
+                
+                <label>Цвет:</label>
+                <input type="text" id="color" placeholder="Серый">
+                
+                <button type="button" id="addBtn">Добавить в массив</button>
+                <button type="button" id="resetBtn" class="reset-btn">Очистить</button>
+            </form>
+            
+            <div style="margin-top: 20px;">
+                <button id="showAllBtn">Показать все животных</button>
+                <button id="testMethodsBtn">Тест методов</button>
+            </div>
+        </div>
+        
+        <!-- Правая панель: отображение -->
+        <div class="display-panel">
+            <h4>Массив животных (записей):</h4>
+            <div id="animalCount">Животных в массиве: 0</div>
+            <div id="animalList" class="animal-list">
+                <!-- Сюда будут добавляться животные -->
+            </div>
+            
+            <div id="methodTestResult" style="margin-top: 20px; padding: 10px; background: #fff; border-radius: 4px; display: none;">
+                <!-- Результаты тестирования методов -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== КЛАСС ДЛЯ ХРАНЕНИЯ МАССИВА ЗАПИСЕЙ ==========
+        
+        // Конструктор класса ZooDatabase (база данных зоопарка)
+        function ZooDatabase() {
+            // Массив для хранения записей о животных
+            this.animals = [];
+            
+            // ===== СПОСОБ 1: Методы внутри конструктора =====
+            
+            // Метод для добавления записи в массив
+            this.addAnimal = function(animal) {
+                this.animals.push(animal);
+                return `Животное "${animal.name}" добавлено. Всего: ${this.animals.length}`;
+            };
+            
+            // Метод для доступа к элементам массива по индексу
+            this.getAnimalByIndex = function(index) {
+                if (index >= 0 && index < this.animals.length) {
+                    return this.animals[index];
+                }
+                return null;
+            };
+        }
+        
+        // ===== СПОСОБ 2: Методы через prototype =====
+        
+        // Метод для получения количества животных
+        ZooDatabase.prototype.getAnimalCount = function() {
+            return this.animals.length;
+        };
+        
+        // Метод для поиска животного по имени
+        ZooDatabase.prototype.findAnimalByName = function(name) {
+            return this.animals.filter(animal => animal.name.toLowerCase() === name.toLowerCase());
+        };
+        
+        // Метод для получения всех животных определенного вида
+        ZooDatabase.prototype.getAnimalsByType = function(type) {
+            return this.animals.filter(animal => animal.type.toLowerCase() === type.toLowerCase());
+        };
+        
+        // ========== КЛАСС "ЖИВОТНОЕ" ==========
+        
+        // Конструктор объекта Animal
+        function Animal(name, type, age, weight, color) {
+            // 5 свойств как требуется
+            this.name = name;
+            this.type = type;
+            this.age = age;
+            this.weight = weight;
+            this.color = color;
+            
+            // Метод внутри конструктора (способ 1)
+            this.getInfo = function() {
+                return `${this.name} (${this.type}), ${this.age} лет, ${this.weight}кг, ${this.color}`;
+            };
+        }
+        
+        // Метод через prototype (способ 2)
+        Animal.prototype.makeSound = function() {
+            const sounds = {
+                "кошка": "Мяу!",
+                "собака": "Гав!",
+                "птица": "Чирик!",
+                "рыба": "...",
+                "грызун": "Пи-пи!"
+            };
+            return sounds[this.type.toLowerCase()] || "???";
+        };
+        
+        // Еще один метод через prototype
+        Animal.prototype.isAdult = function() {
+            const adultAge = {
+                "кошка": 1,
+                "собака": 2,
+                "птица": 1,
+                "рыба": 1,
+                "грызун": 0.5
+            };
+            return this.age >= (adultAge[this.type.toLowerCase()] || 1);
+        };
+        
+        // ========== РАБОТА С ДАННЫМИ ==========
+        
+        // Создаем экземпляр базы данных
+        const zooDB = new ZooDatabase();
+        
+        // Функция для создания 10 экземпляров животных при загрузке
+        function createDefaultAnimals() {
+            const defaultAnimals = [
+                ["Барсик", "Кошка", 3, 4.5, "Серый"],
+                ["Шарик", "Собака", 5, 12, "Рыжий"],
+                ["Кеша", "Птица", 2, 0.3, "Зеленый"],
+                ["Голди", "Рыба", 1, 0.1, "Золотой"],
+                ["Чип", "Грызун", 1, 0.2, "Коричневый"],
+                ["Мурка", "Кошка", 0.5, 3, "Черный"],
+                ["Рекс", "Собака", 8, 25, "Черный"],
+                ["Кузя", "Птица", 4, 0.4, "Синий"],
+                ["Бублик", "Рыба", 0.3, 0.15, "Серебристый"],
+                ["Пуфик", "Грызун", 2, 0.3, "Белый"]
+            ];
+            
+            defaultAnimals.forEach(params => {
+                const animal = new Animal(...params);
+                zooDB.addAnimal(animal);
+            });
+            
+            updateDisplay();
+        }
+        
+        // Функция для отображения животных
+        function updateDisplay() {
+            const animalList = document.getElementById('animalList');
+            const animalCount = document.getElementById('animalCount');
+            
+            animalCount.textContent = `Животных в массиве: ${zooDB.getAnimalCount()}`;
+            
+            animalList.innerHTML = '';
+            
+            // Используем метод getAnimalByIndex для доступа к элементам
+            for (let i = 0; i < zooDB.getAnimalCount(); i++) {
+                const animal = zooDB.getAnimalByIndex(i);
+                const div = document.createElement('div');
+                div.className = 'animal-item';
+                div.innerHTML = `<strong>${i+1}.</strong> ${animal.getInfo()} (Звук: ${animal.makeSound()})`;
+                animalList.appendChild(div);
+            }
+        }
+        
+        // Функция для тестирования всех методов
+        function testAllMethods() {
+            const resultDiv = document.getElementById('methodTestResult');
+            let testResults = '<h4>Тестирование методов:</h4>';
+            
+            // Тест методов ZooDatabase
+            testResults += '<p><strong>Методы ZooDatabase:</strong></p>';
+            testResults += `<p>1. getAnimalCount(): ${zooDB.getAnimalCount()} животных</p>`;
+            
+            // Тест доступа по индексу (метод внутри конструктора)
+            const firstAnimal = zooDB.getAnimalByIndex(0);
+            testResults += `<p>2. getAnimalByIndex(0): ${firstAnimal ? firstAnimal.getInfo() : 'Нет животного'}</p>`;
+            
+            // Тест поиска по имени (метод через prototype)
+            const foundCats = zooDB.findAnimalByName('Барсик');
+            testResults += `<p>3. findAnimalByName("Барсик"): найдено ${foundCats.length}</p>`;
+            
+            // Тест фильтрации по виду (метод через prototype)
+            const cats = zooDB.getAnimalsByType('кошка');
+            testResults += `<p>4. getAnimalsByType("кошка"): найдено ${cats.length} кошек</p>`;
+            
+            // Тест методов Animal
+            testResults += '<p><strong>Методы Animal:</strong></p>';
+            testResults += `<p>5. animal.getInfo(): ${firstAnimal.getInfo()}</p>`;
+            testResults += `<p>6. animal.makeSound(): ${firstAnimal.makeSound()}</p>`;
+            testResults += `<p>7. animal.isAdult(): ${firstAnimal.isAdult() ? 'Да' : 'Нет'}</p>`;
+            
+            resultDiv.innerHTML = testResults;
+            resultDiv.style.display = 'block';
+        }
+        
+        // ========== ОБРАБОТЧИКИ СОБЫТИЙ ==========
+        
+        document.getElementById('addBtn').addEventListener('click', function() {
+            const name = document.getElementById('name').value.trim();
+            const type = document.getElementById('type').value.trim();
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const color = document.getElementById('color').value.trim();
+            
+            if (!name || !type || isNaN(age) || isNaN(weight) || !color) {
+                alert('Заполните все поля корректно!');
+                return;
+            }
+            
+            // Создаем животное и добавляем в базу данных
+            const animal = new Animal(name, type, age, weight, color);
+            const result = zooDB.addAnimal(animal);
+            
+            alert(result);
+            updateDisplay();
+            
+            // Очищаем форму
+            document.getElementById('animalForm').reset();
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('animalForm').reset();
+        });
+        
+        document.getElementById('showAllBtn').addEventListener('click', function() {
+            updateDisplay();
+        });
+        
+        document.getElementById('testMethodsBtn').addEventListener('click', function() {
+            testAllMethods();
+        });
+        
+        // Инициализация при загрузке
+        window.onload = function() {
+            createDefaultAnimals();
+            document.getElementById('name').focus();
+        };
+    </script>
+</body>
+</html>
